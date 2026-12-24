@@ -192,4 +192,8 @@ its truncation (F1.4), so they come before anything that relies on them.
 
 - Confirm full branch coverage, or list each branch not reached with the
   reason.
+- Run the whole suite in LispWorks 8.1 on Windows, which CI doesn't cover:
+  `lw81.exe -init - -siteinit - -build .github/ci/run-tests.lisp`, from the
+  repository root. Colin runs it. Fix what it finds, and record the result in
+  the README.
 - Set the release version to 0.1.0 by SemVer. Colin makes the tag.

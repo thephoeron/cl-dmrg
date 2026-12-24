@@ -1,7 +1,8 @@
 # Milestone 1 plan: tensors and decompositions
 
-Date: 2026-12-24 · Status: **awaiting Colin's approval. No library code is
-written before it.**
+Date: 2026-12-24 · Status: **approved by Colin on 2026-12-24, with
+choices 1a, 2a, 3a and 4a.** LispWorks tests wait until the end of the build
+plan (M7).
 Author: Claude (Anthropic) · Orchestrator and maintainer: "the Phoeron"
 Colin J.E. Lupton
 
@@ -26,11 +27,12 @@ Contents: [what looks wrong](#1-what-looks-wrong-in-the-approved-documents) ·
    complex ones. There, complex arithmetic goes through boxed numbers. The
    code would still be correct, but slower, and by an amount nobody has
    measured. See choice 1.
-2. **One F1.4 test can't fail.** "The discarded weight equals the sum of the
-   dropped squared singular values" compares the library's definition with
-   itself. The test has to compare the reported weight with the error of the
-   truncated matrix, ‖A − A_r‖_F, computed without the library's kernels.
-   Section 7 does that.
+2. **One F1.4 test is too weak.** "The discarded weight equals the sum of the
+   dropped squared singular values" repeats the library's own definition. It
+   can catch a slip in the summing, such as adding up the kept values. It
+   can't show that the weight is the error of the truncation, because it never
+   looks at the matrix. The test should compare the weight with ‖A − A_r‖_F,
+   computed without the library's kernels. Section 7 does that.
 3. **"Random matrices of every shape" misses the hard cases.** A random dense
    matrix almost surely has full rank and distinct singular values. Rank
    deficiency, ties, zeros and bad scaling have to be constructed.
@@ -361,9 +363,8 @@ and deliberate-break scripts.
   or the CI files change, or by hand.
 - The runner exits non-zero on failure and prints a pass line that CI also
   looks for, because ECL can exit 0 after an internal error.
-- The same file runs in LispWorks, if you want to:
-  `lw81.exe -init - -siteinit - -build .github/ci/run-tests.lisp`. It writes
-  `tests.log`. Nothing in M1 waits for it.
+- No LispWorks run is asked for here. That check is in M7 of BUILD-PLAN.md,
+  and the README says that LispWorks hasn't been run yet.
 
 **Step 3. F1.3.** Indices, tensors, `contract` and the reshaping operations.
 
