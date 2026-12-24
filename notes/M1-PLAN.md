@@ -175,7 +175,7 @@ is `:author`, Colin is `:maintainer`, and the licence is MIT.
 ### Classes
 
 All are `standard-class` instances with no metaobject tricks and no custom
-definers, so nothing here should stand in the way of BAPHOMET.
+definers.
 
 ```
 index                          a name (compared by equal) and a dimension >= 1
