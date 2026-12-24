@@ -6,10 +6,10 @@ plan (M7).
 Author: Claude (Anthropic) · Orchestrator and maintainer: "the Phoeron"
 Colin J.E. Lupton
 
-This plan covers F1.1 to F1.4 of [BUILD-PLAN.md](../BUILD-PLAN.md). Nothing
-in it has been run: every number that needs a run is marked unverified and
-belongs to step 0. The Lisp shown is a sketch of the interface and has not
-been compiled.
+This plan covers F1.1 to F1.4 of [BUILD-PLAN.md](../BUILD-PLAN.md). Step 0
+has been run since: [m1-measurements.md](m1-measurements.md) has its results,
+and this page is corrected where they changed it. The Lisp shown is a sketch of
+the interface.
 
 Contents: [what looks wrong](#1-what-looks-wrong-in-the-approved-documents) ·
 [your choices](#2-choices-that-are-yours) · [premises](#3-premises) ·
@@ -120,17 +120,17 @@ reader extracted it and I did not check it line by line.
 
 | # | Premise | Whose | Status |
 | --- | --- | --- | --- |
-| 1 | Specialised `double-float` and complex arrays are available on the seven Lisps | pitch, F1.3 | **Disputed.** [CLHS 15.1.2.1](https://www.lispworks.com/documentation/HyperSpec/Body/15_aba.htm) leaves upgrading to the implementation. Read: ABCL's `getUpgradedArrayElementType` (f62e256) returns `t` for both; Clasp's `array.cc` has no complex case; ECL 21.2.1 has complex arrays only when built with `ECL_COMPLEX_FLOAT`; CCL 1.14 and SBCL have them. CLISP by summary of its manual. CMUCL not checked. Ubuntu's ECL build not checked. Step 0 prints the truth for each |
+| 1 | Specialised `double-float` and complex arrays are available on the seven Lisps | pitch, F1.3 | **Disputed.** [CLHS 15.1.2.1](https://www.lispworks.com/documentation/HyperSpec/Body/15_aba.htm) leaves upgrading to the implementation. Read: ABCL's `getUpgradedArrayElementType` (f62e256) returns `t` for both; Clasp's `array.cc` has no complex case; ECL 21.2.1 has complex arrays only when built with `ECL_COMPLEX_FLOAT`; CCL 1.14 and SBCL have them. CLISP by summary of its manual. Step 0 shows that CMUCL and Ubuntu's ECL have both, Clasp only `double-float`, and ABCL and CLISP neither |
 | 2 | LispWorks 8.1 has both kinds of array | mine | Verified: [`make-array`](https://www.lispworks.com/documentation/lw81/lw/lw-common-lisp-26.htm) lists both. Unboxed arithmetic needs the `float` optimize quality at 0 ([9.7.3 and 9.7.4](https://www.lispworks.com/documentation/lw81/lw/lw-compiler-ug-7.htm)) |
 | 3 | The SVD and its truncation are the riskiest numerics | build plan | Unverified, and plausible. M4's Lanczos solver is the other candidate. Step 0 tests the SVD first |
 | 4 | One-sided Jacobi is a sound method here | pitch | Verified as a method: LAPACK ships it as `xGESVJ` (read), and cites Demmel and Veselić for its accuracy. Our implementation is unverified until step 5 |
-| 5 | It is fast enough in portable Lisp for M4 | mine | **Unverified.** By my count a real n × n matrix costs about 7n³ operations a sweep, so 1.5 × 10⁷ at n = 128 (bond dimension 64, spin ½). Complex costs roughly four times that. Step 0 measures it |
-| 6 | Factoring by QR first makes Jacobi converge faster | mine | Supported by Drmač and Veselić, part I (by summary); used by LAPACK's `DGEJSV` (read). The gain in Lisp is unverified |
+| 5 | It is fast enough in portable Lisp for M4 | mine | Supported by step 0: 0.08 s for a real 128 × 128 matrix on SBCL, and 0.23 s complex. By my count a real n × n matrix costs about 7n³ operations a sweep, so 1.5 × 10⁷ at n = 128 (bond dimension 64, spin ½). Complex costs roughly four times that. |
+| 6 | Factoring by QR first makes Jacobi converge faster | mine | Supported by Drmač and Veselić, part I (by summary); used by LAPACK's `DGEJSV` (read). Step 0: about two thirds of the time for graded values, next to nothing for random matrices |
 | 7 | The method converges | mine | In exact arithmetic, for fixed row- or column-cyclic order with angles in a closed interval inside (−π/2, π/2): Forsythe and Henrici, 1960 (by summary), for Hermitian matrices, which one-sided Jacobi on A handles implicitly as A*A. No proof covers rounding, skipped rotations or pivoting, so the code has a sweep limit |
 | 8 | MAGICL's pure-Lisp SVD is not a base to build on | pitch | Verified that `svd-lisp` still has TODOs about complex values (read). Whether it gives wrong answers was not tested |
 | 9 | Double-floats suffice for v0.1 | pitch | Unverified; reasonable, since truncation errors of interest are far above 1e-16 |
 | 10 | Truncating the SVD is the best rank-r approximation in ‖·‖_F | build plan | Verified: Schollwöck, section 4.1.1, eq. 19 (by summary). With a tie at the cut it is a best one, not the only one |
-| 11 | CLISP and ABCL signal floating-point underflow | mine | Verified second-hand: cl-photonic's source and docs record it from CI |
+| 11 | CLISP and ABCL signal floating-point underflow | mine | **Half wrong**, as step 0 found. CLISP does. ABCL 1.10.0 signals for `exp` and `expt`, but a product gives 0, and one that overflows gives an infinity |
 | 12 | cl-falsify needs no additions for M1 | mine | Verified by reading its exports: seeded generators, `expect`, evidence thresholds |
 | 13 | cl-isaac has no use in M1 | mine | Only tests draw numbers here, and cl-falsify's generator already replays a failure from its seed. cl-isaac comes up in M2, for random states and sampling |
 | 14 | The main branch has no code and no other pull request is open | brief | Verified 2026-12-24 at de3201c |
@@ -239,7 +239,7 @@ something needs one.
 
 ### One rule for range
 
-CLISP and ABCL signal an error where a product underflows, and SBCL returns
+CLISP signals an error where a product underflows, and the other Lisps return
 zero. So every kernel, contraction included, works like this:
 
 1. Multiply the input by a power of two, which is exact, so that its largest
@@ -248,10 +248,14 @@ zero. So every kernel, contraction included, works like this:
    rotation or reflection.
 3. Multiply the result back, and signal `out-of-range` if it doesn't fit.
 
+A column of the Jacobi iteration whose norm falls below 2⁻³⁴⁰ counts as zero as
+a whole. Step 0 found that the iteration otherwise never ends: the floor takes
+too much of so short a column to leave it orthogonal to the others.
+
 A product of two parts is then zero or at least 2⁻⁸⁰⁰, and a sum of such
 products zero or at least 2⁻⁸⁵², both well inside the normal range. The cost
 is that entries more than 120 orders of magnitude below the largest count as
-zero. I derived these bounds by hand; step 0 checks them with traps on.
+zero. I derived these bounds by hand; step 0 ran without a signal with traps on.
 
 Two details are easy to get wrong. Coefficients that multiply a whole column
 need the same floor, or their products can still underflow. The tangent of a
@@ -428,7 +432,7 @@ a value skips the test and says so. A contraction whose result overflows must
 signal on every Lisp, whether or not it traps overflow.
 
 **Traps.** On SBCL the numerical tests also run with underflow, overflow and
-invalid trapped, to imitate CLISP and ABCL. No test reads a text file, so
+invalid trapped, to imitate CLISP. No test reads a text file, so
 line endings don't matter.
 
 ## 8. What M1 fixes for later milestones
