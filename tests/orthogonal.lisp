@@ -7,17 +7,18 @@
 (in-package #:cl-dmrg/tests)
 
 (defun triangular-p (matrix)
-  "True when MATRIX is exactly zero below its diagonal, and has no negative or
+  "True when the exact MATRIX is zero below its diagonal, and has no negative or
 complex number on it."
-  (loop for i below (array-dimension matrix 0)
-        always (loop for j below (min i (array-dimension matrix 1)) always (zerop (aref matrix i j)))
-        always (or (>= i (array-dimension matrix 1))
-                   (let ((x (aref matrix i i))) (and (realp x) (>= x 0))))))
+  (let ((entries (exact-matrix-entries matrix)))
+    (loop for i below (rows-of matrix)
+          always (loop for j below (min i (columns-of matrix)) always (zerop (aref entries i j)))
+          always (or (>= i (columns-of matrix))
+                     (let ((x (aref entries i i))) (and (realp x) (>= x 0)))))))
 
 (defun check-qr (tensor left)
   "Expect QR and LQ of TENSOR, with rows LEFT, to have the properties they claim."
-  (let* ((right (set-difference* (names-of tensor) left)) (a (as-matrix tensor left right)) (whole (square-sum a))
-         (m (array-dimension a 0)) (n (array-dimension a 1)) (most (max m n)))
+  (let* ((right (set-difference* (names-of tensor) left)) (a (as-matrix tensor left right))
+         (m (rows-of a)) (n (columns-of a)) (most (max m n)))
     (let* ((qr (with-strict-floats (qr tensor left)))
            (q (as-matrix (left-factor qr) left '(:bond))) (r (as-matrix (right-factor qr) '(:bond) right)))
       (expect-equal (append left '(:bond)) (names-of (left-factor qr)))
@@ -25,8 +26,8 @@ complex number on it."
       (expect-equal (min m n) (dimension-of (left-factor qr) :bond))
       (expect (orthonormal-columns-p q most) "Q has orthonormal columns")
       (expect (triangular-p r) "R is upper triangular, with no negative number on its diagonal")
-      (expect (small-p (minus a (times q r)) whole most) "Q R is the matrix")
-      (expect (small-p (minus a (as-matrix (with-strict-floats (recompose qr)) left right)) whole most) "and RECOMPOSE gives it"))
+      (expect (small-p (minus a (times q r)) a most) "Q R is the matrix")
+      (expect (small-p (minus a (as-matrix (with-strict-floats (recompose qr)) left right)) a most) "and RECOMPOSE gives it"))
     (let* ((lq (with-strict-floats (lq tensor left)))
            (l (as-matrix (left-factor lq) left '(:bond))) (q (as-matrix (right-factor lq) '(:bond) right)))
       (expect-equal (append left '(:bond)) (names-of (left-factor lq)))
@@ -34,8 +35,8 @@ complex number on it."
       (expect-equal (min m n) (dimension-of (right-factor lq) :bond))
       (expect (orthonormal-columns-p (star q) most) "Q has orthonormal rows")
       (expect (triangular-p (star l)) "L is lower triangular, with no negative number on its diagonal")
-      (expect (small-p (minus a (times l q)) whole most) "L Q is the matrix")
-      (expect (small-p (minus a (as-matrix (with-strict-floats (recompose lq)) left right)) whole most) "and RECOMPOSE gives it"))))
+      (expect (small-p (minus a (times l q)) a most) "L Q is the matrix")
+      (expect (small-p (minus a (as-matrix (with-strict-floats (recompose lq)) left right)) a most) "and RECOMPOSE gives it"))))
 
 (defparameter *shapes* '((1 1) (1 5) (5 1) (4 4) (6 3) (3 6))
   "Numbers of rows and columns that every kind of matrix is tried with.")

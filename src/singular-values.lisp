@@ -208,7 +208,7 @@ orthonormal rows, the singular values between them, and what was dropped."))
   (with-slots (dropped whole) decomposition
     (if (zerop dropped)
         0d0
-        (let ((ratio (/ dropped whole))) (if (< ratio 1d-150) 0d0 (* ratio ratio))))))
+        (let ((ratio (/ dropped whole))) (* ratio ratio)))))
 
 (defmethod recompose ((decomposition singular-value-decomposition))
   "The left factor, times the singular values, times the right factor."
@@ -249,8 +249,8 @@ fraction TOLERANCE of the smaller."
 (defun kept-count (values dropped maximum-bond maximum-discarded-weight tie-tolerance)
   "How many of VALUES to keep, a vector with the largest first, and whether that
 parts a tie.  DROPPED is the norm of values dropped before.  VALUES and DROPPED are
-scaled, so that no square underflows that matters."
-  (flet ((square (x) (if (< x 1d-150) 0d0 (* x x))))
+scaled, and none but zero is below 2^-340, so no square underflows."
+  (flet ((square (x) (* x x)))
     (let* ((count (length values)) (keep count)
            (before (square dropped))
            (whole (+ before (loop for i from (1- count) downto 0 sum (square (aref values i))))))
@@ -269,12 +269,12 @@ scaled, so that no square underflows that matters."
         (values keep (parts-tie-p keep (or tie-tolerance 1d-10)))))))
 
 (defun norm-of (values &optional (before 0d0))
-  "The norm of the vector VALUES together with the number BEFORE.  The vector is
-scaled, so its largest value is near 1 unless all are zero."
-  (sqrt (loop with sum = (if (< before 1d-150) 0d0 (* before before))
+  "The norm of the vector VALUES together with the number BEFORE.  They are
+scaled, and none but zero is below 2^-340, so no square underflows."
+  (sqrt (loop with sum = (* before before)
               for i from (1- (length values)) downto 0
               for x = (aref values i)
-              do (unless (< x 1d-150) (incf sum (* x x)))
+              do (incf sum (* x x))
               finally (return sum))))
 
 (defun first-columns (x size)

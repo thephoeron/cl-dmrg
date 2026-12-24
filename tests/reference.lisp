@@ -6,19 +6,29 @@
 
 ;;;; What the library's results are compared with.
 ;;;;
-;;;; RATIONAL turns a double-float into its exact value, so the references here
-;;;; compute sums, products and errors exactly, from definitions, one entry at a
-;;;; time.  They read tensors only through INDICES and ELEMENT and share no code
-;;;; with the library's arithmetic.  A matrix is a two-dimensional array of
-;;;; rational or complex rational numbers.
+;;;; A double-float is a whole number of units of 2^-1074, so the references here
+;;;; compute sums and products exactly, in integers, from definitions, one entry
+;;;; at a time.  They read tensors only through INDICES and ELEMENT and share no
+;;;; code with the library's arithmetic.
+;;;;
+;;;; Integers rather than rationals, because SBCL 2.6.11 now and then allocates
+;;;; 512 MB while it reduces a fraction of a few hundred bits, which can exhaust
+;;;; its heap.
 
 (in-package #:cl-dmrg/tests)
 
+(defconstant +units+ 1074
+  "Every double-float is a multiple of 2 to minus this power.")
+
 (defun exact (number)
-  "The exact value of NUMBER, whose parts may be floats."
-  (if (complexp number)
-      (complex (rational (realpart number)) (rational (imagpart number)))
-      (rational number)))
+  "NUMBER, a double-float or a complex one, in units of 2^-1074: an integer, or a
+complex number with integer parts."
+  (flet ((part (x)
+           (multiple-value-bind (digits exponent sign) (integer-decode-float (coerce x 'double-float))
+             (* sign (ash digits (+ exponent +units+))))))
+    (if (complexp number)
+        (complex (part (realpart number)) (part (imagpart number)))
+        (part number))))
 
 (defun names-of (tensor)
   "The names of TENSOR's indices, in order."
@@ -45,83 +55,143 @@ SUBSCRIPTS; NAMES may have more names than TENSOR."
   (exact (apply #'element tensor
                 (mapcar (lambda (name) (nth (position name names :test #'equal) subscripts)) (names-of tensor)))))
 
+;;; ------------------------------------------------------------------
+;;; Exact matrices
+
+(defstruct (exact-matrix (:constructor exact-matrix (entries factors)))
+  "A matrix of exact numbers: the entries of ENTRIES, whole numbers, in units of
+2^-1074 to the power FACTORS, how many matrices of floats were multiplied."
+  (entries nil :type (array * (* *)) :read-only t)
+  (factors 1 :type (integer 0) :read-only t))
+
+(defun matrix-from (rows columns function)
+  "The ROWS x COLUMNS array whose entry I, J is (FUNCTION I J)."
+  (let ((array (make-array (list rows columns))))
+    (dotimes (i rows array) (dotimes (j columns) (setf (aref array i j) (funcall function i j))))))
+
+(defun rows-of (matrix)
+  "The number of rows of the exact MATRIX."
+  (array-dimension (exact-matrix-entries matrix) 0))
+
+(defun columns-of (matrix)
+  "The number of columns of the exact MATRIX."
+  (array-dimension (exact-matrix-entries matrix) 1))
+
 (defun as-matrix (tensor rows columns)
   "TENSOR as an exact matrix whose rows are the indices named in ROWS, and whose
 columns are those in COLUMNS."
   (flet ((places (names) (all-subscripts (mapcar (lambda (name) (dimension-of tensor name)) names))))
-    (let* ((down (places rows)) (across (places columns)) (matrix (make-array (list (length down) (length across)))))
-      (loop for r in down for i from 0
-            do (loop for c in across for j from 0
-                     do (setf (aref matrix i j) (entry tensor (append rows columns) (append r c)))))
-      matrix)))
+    (let ((down (coerce (places rows) 'vector)) (across (coerce (places columns) 'vector)) (names (append rows columns)))
+      (exact-matrix (matrix-from (length down) (length across)
+                                 (lambda (i j) (entry tensor names (append (aref down i) (aref across j)))))
+                    1))))
 
-(defun matrix-from (rows columns function)
-  "The ROWS x COLUMNS matrix whose entry I, J is (FUNCTION I J)."
-  (let ((matrix (make-array (list rows columns))))
-    (dotimes (i rows matrix) (dotimes (j columns) (setf (aref matrix i j) (funcall function i j))))))
-
-(defun times (a b)
-  "The product of the matrices A and B."
+(defun product (a b)
+  "The product of the arrays of numbers A and B."
   (matrix-from (array-dimension a 0) (array-dimension b 1)
                (lambda (i j) (loop for k below (array-dimension a 1) sum (* (aref a i k) (aref b k j))))))
 
+(defun times (a b)
+  "The product of the exact matrices A and B."
+  (exact-matrix (product (exact-matrix-entries a) (exact-matrix-entries b))
+                (+ (exact-matrix-factors a) (exact-matrix-factors b))))
+
 (defun minus (a b)
-  "The matrix A - B."
-  (matrix-from (array-dimension a 0) (array-dimension a 1) (lambda (i j) (- (aref a i j) (aref b i j)))))
+  "The exact matrix A - B."
+  (let ((x (exact-matrix-entries a)) (y (exact-matrix-entries b))
+        (factors (max (exact-matrix-factors a) (exact-matrix-factors b))))
+    (flet ((unit-of (matrix) (ash 1 (* +units+ (- factors (exact-matrix-factors matrix))))))
+      (let ((p (unit-of a)) (q (unit-of b)))
+        (exact-matrix (matrix-from (rows-of a) (columns-of a) (lambda (i j) (- (* p (aref x i j)) (* q (aref y i j)))))
+                      factors)))))
 
 (defun star (a)
-  "The conjugate transpose of the matrix A."
-  (matrix-from (array-dimension a 1) (array-dimension a 0) (lambda (i j) (conjugate (aref a j i)))))
+  "The conjugate transpose of the exact matrix A."
+  (exact-matrix (adjoint-of (exact-matrix-entries a)) (exact-matrix-factors a)))
+
+(defun adjoint-of (array)
+  "The conjugate transpose of ARRAY."
+  (matrix-from (array-dimension array 1) (array-dimension array 0) (lambda (i j) (conjugate (aref array j i)))))
 
 (defun unit (n)
-  "The N x N identity matrix."
-  (matrix-from n n (lambda (i j) (if (= i j) 1 0))))
+  "The N x N identity, exact."
+  (exact-matrix (matrix-from n n (lambda (i j) (if (= i j) 1 0))) 0))
 
 (defun diagonal (values)
-  "The square matrix with the exact VALUES on its diagonal."
-  (matrix-from (length values) (length values) (lambda (i j) (if (= i j) (exact (elt values i)) 0))))
+  "The exact square matrix with the double-floats VALUES on its diagonal."
+  (exact-matrix (matrix-from (length values) (length values) (lambda (i j) (if (= i j) (exact (elt values i)) 0))) 1))
 
-(defun square-sum (a)
-  "The sum of the squared moduli of the entries of the array A."
-  (loop for i below (array-total-size a)
-        sum (let ((x (row-major-aref a i))) (+ (expt (realpart x) 2) (expt (imagpart x) 2)))))
+;;; ------------------------------------------------------------------
+;;; Sizes
+
+(defun square-sum (array)
+  "The sum of the squared moduli of the entries of ARRAY."
+  (loop for i below (array-total-size array)
+        sum (let ((x (row-major-aref array i))) (+ (expt (realpart x) 2) (expt (imagpart x) 2)))))
+
+(defun quotient (x y)
+  "The integer X over the positive integer Y, as a double-float correct to a few
+units in the last place."
+  (let ((shift (- 80 (- (integer-length x) (integer-length y)))))
+    (let ((digits (coerce (if (minusp shift) (floor x (ash y (- shift))) (floor (ash x shift) y)) 'double-float)))
+      (cond ((zerop x) 0d0)
+            ((> shift 1100) 0d0)
+            (t (scale-float digits (- shift)))))))
+
+(defun relative-size (a b)
+  "The norm of the exact matrix A over the norm of B, as a double-float.  When B is
+zero, 0 if A is too, and otherwise the largest double-float."
+  (let ((x (square-sum (exact-matrix-entries a))) (y (square-sum (exact-matrix-entries b)))
+        (more (* 2 +units+ (- (exact-matrix-factors b) (exact-matrix-factors a)))))
+    (cond ((zerop x) 0d0)
+          ((zerop y) most-positive-double-float)
+          ((minusp more) (sqrt (quotient x (ash y (- more)))))
+          (t (sqrt (quotient (ash x more) y))))))
 
 (defparameter *tolerance* 40
   "The error allowed, in units of N 2^-53 times a norm: four times the largest
 measured (notes/m1-measurements.md).")
 
-(defun small-p (error whole n &optional (tolerance *tolerance*))
-  "True when the matrix ERROR is small beside one whose squared norm is WHOLE, for
-matrices of at most N rows and columns.  The comparison is exact."
-  (<= (square-sum error) (* whole (expt (* tolerance n (expt 2 -53)) 2))))
+(defun small-p (error whole n)
+  "True when the exact matrix ERROR is small beside WHOLE, for matrices of at most N
+rows and columns."
+  (<= (relative-size error whole) (* *tolerance* n (expt 2d0 -53))))
 
 (defun orthonormal-columns-p (a n)
   "True when A*A is the identity matrix to within the tolerance for size N."
-  (let ((k (array-dimension a 1))) (small-p (minus (times (star a) a) (unit k)) 1 n)))
-
-(defun ratio-root (x y)
-  "The square root of X / Y, for rationals, as a double-float; 0 when Y is."
-  (if (zerop y) 0d0 (sqrt (coerce (/ x y) 'double-float))))
+  (small-p (minus (times (star a) a) (unit (columns-of a))) (unit 1) n))
 
 ;;; ------------------------------------------------------------------
 ;;; Matrices to decompose
 
-(defun rational-unitary (prng n complex)
-  "A random N x N matrix of rational numbers that is exactly unitary: a product of
-two reflections I - 2 v v* / v*v."
+(defun integer-unitary (prng n complex)
+  "A random N x N array of integers, and the integer it must be divided by to be
+exactly unitary: a product of two reflections v*v I - 2 v v*."
   (flet ((reflection ()
-           (let* ((v (matrix-from n 1 (lambda (i j)
-                                        (declare (ignore j))
-                                        (let ((a (- (prng-below prng 13) 6)) (b (if complex (- (prng-below prng 13) 6) 0)))
-                                          (if (= i 0) (complex (+ a 7) b) (complex a b))))))
-                  (size (square-sum v)) (outer (times v (star v))))
-             (matrix-from n n (lambda (i j) (- (if (= i j) 1 0) (/ (* 2 (aref outer i j)) size)))))))
-    (times (reflection) (reflection))))
+           (let ((v (matrix-from n 1 (lambda (i j)
+                                       (declare (ignore j))
+                                       (let ((a (+ (- (prng-below prng 13) 6) (if (zerop i) 7 0))))
+                                         (if complex (complex a (- (prng-below prng 13) 6)) a))))))
+             (let ((size (square-sum v)) (outer (product v (adjoint-of v))))
+               (values (matrix-from n n (lambda (i j) (- (if (= i j) size 0) (* 2 (aref outer i j))))) size)))))
+    (multiple-value-bind (a p) (reflection)
+      (multiple-value-bind (b q) (reflection) (values (product a b) (* p q))))))
 
 (defun with-singular-values (prng m n complex values)
-  "An exact M x N matrix whose singular values are VALUES, and zeros."
-  (let ((u (rational-unitary prng m complex)) (v (rational-unitary prng n complex)))
-    (times u (times (matrix-from m n (lambda (i j) (if (and (= i j) (< i (length values))) (exact (elt values i)) 0))) v))))
+  "An M x N array of double-floats whose singular values are the rationals VALUES,
+and zeros, but for rounding of the entries."
+  (multiple-value-bind (u p) (integer-unitary prng m complex)
+    (multiple-value-bind (v q) (integer-unitary prng n complex)
+      (let* ((sigma (matrix-from m n (lambda (i j)
+                                       (if (and (= i j) (< i (length values)))
+                                           (let ((value (elt values i))) (floor (ash (numerator value) 200) (denominator value)))
+                                           0))))
+             (whole (product u (product sigma v))) (divisor (ash (* p q) 200)))
+        (matrix-from m n (lambda (i j)
+                           (let ((x (aref whole i j)))
+                             (if complex
+                                 (complex (quotient (realpart x) divisor) (quotient (imagpart x) divisor))
+                                 (quotient x divisor)))))))))
 
 (defun random-number (prng complex)
   "A number with parts in [-2, 2), at times zero or an integer."
@@ -165,6 +235,11 @@ two reflections I - 2 v v* / v*v."
                                          (* (if (evenp j) 1d300 1d-300) (random-number prng complex))))))
    (list :huge (lambda (prng m n complex)
                  (matrix-from m n (lambda (i j) (declare (ignore i j)) (* 1d300 (random-number prng complex))))))
+   (list :dying (lambda (prng m n complex)
+                  ;; Rows that fall from 1 to 2^-395, just above the floor of 2^-400.
+                  (matrix-from m n (lambda (i j)
+                                     (declare (ignore j))
+                                     (* (expt 2d0 (- (floor (* 395 i) (max 1 (1- m))))) (random-number prng complex))))))
    (list :tiny (lambda (prng m n complex)
                  (matrix-from m n (lambda (i j) (declare (ignore i j)) (* 1d-300 (random-number prng complex))))))
    (list :hilbert (lambda (prng m n complex)

@@ -44,8 +44,12 @@
   (let ((text (prin1-to-string (make-tensor '((:s 2) ("t" 3))))))
     (expect (and (search ":S 2" (string-upcase text)) (search "\"t\" 3" text)) "a tensor prints with its indices")))
 
+(defun circular (item)
+  "A circular list of ITEM."
+  (let ((list (list item))) (setf (rest list) list)))
+
 (deftest construction-errors (:suite tensors :claim "MAKE-TENSOR rejects indices, contents and types that don't fit")
-  (dolist (bad (list 5 '(a) '((a 0)) '((a -1)) '((a 2 3)) '((a . 2)) '((a 2) (a 3)) '(("x" 2) ("x" 2)) '((a 2) . b) '((a 1.0))
+  (dolist (bad (list 5 '(a) '((a 0)) '((a -1)) '((a 2 3)) '((a . 2)) '((a 2) (a 3)) (list (list (copy-seq "x") 2) (list (copy-seq "x") 2)) '((a 2) . b) (circular '(a 2)) '((a 1.0))
                      (list (make-index 'a 1) '(a 2))))
     (expect-argument-error (indices make-tensor) (make-tensor bad)))
   (expect-argument-error (indices make-tensor) (make-tensor (list (list 'a array-total-size-limit) '(b 2))))
@@ -113,8 +117,8 @@
 
 (defun exact-contraction (a b over)
   "The contraction of A and B over the names OVER by its definition, as a list of
-exact numbers in the order of the result's entries, and the largest sum of
-moduli that went into one."
+exact numbers in units of 2^-2148, in the order of the result's entries, and the
+largest sum of moduli that went into one."
   (let* ((a-names (set-difference* (names-of a) over)) (b-names (set-difference* (names-of b) over)) (most 0))
     (flet ((places (tensor names) (all-subscripts (mapcar (lambda (name) (dimension-of tensor name)) names))))
       (let ((summed (places a over)))
@@ -137,10 +141,10 @@ moduli that went into one."
   "The sum of the sizes of X's parts."
   (+ (abs (realpart x)) (abs (imagpart x))))
 
-(defun near-p (x y size terms)
+(defun near-p (x y size terms &optional (factors 2))
   "True when the number X is within a rounding bound for TERMS terms of total SIZE of
-the exact Y."
-  (<= (taxicab (- (exact x) y)) (* size (+ 8 terms) (expt 2 -52))))
+the exact Y; Y and SIZE are in units of 2^-1074 to the power FACTORS."
+  (<= (* (expt 2 52) (taxicab (- (* (exact x) (ash 1 (* +units+ (1- factors)))) y))) (* size (+ 8 terms))))
 
 (defun entries-of (tensor)
   "The entries of TENSOR in order."
@@ -184,7 +188,7 @@ the exact Y."
            (b (matrix-from inner 5 (lambda (i j) (declare (ignore i j)) (complex (- (prng-below prng 9) 4) (- (prng-below prng 9) 4)))))
            (c (contract (make-tensor `((i 3) (k ,inner)) :initial-contents a :element-type '(complex double-float))
                         (make-tensor `((k ,inner) (j 5)) :initial-contents b :element-type '(complex double-float))))
-           (expected (times a b)))
+           (expected (product a b)))
       (expect (loop for i below 3 always (loop for j below 5 always (= (aref expected i j) (element c i j))))))))
 
 (deftest contraction-errors (:suite tensors :claim "CONTRACT rejects unequal dimensions, names a tensor lacks, and a result with a name twice")
@@ -238,13 +242,13 @@ the exact Y."
            (factor (random-number prng (zerop (prng-below prng 2)))))
       (let ((size (reduce #'+ (mapcar (lambda (x y) (* (taxicab x) (taxicab y))) as bs)))
             (norm (norm a)) (product (inner-product a b)) (sum (add a b)) (scaled (scale a factor)) (conjugate (conjugate-entries a)))
-        (expect (<= (abs (- (expt (rational norm) 2) (reduce #'+ (mapcar (lambda (x) (realpart (* x (conjugate x)))) as))))
-                    (* 60 (expt 2 -53) (expt (rational norm) 2)))
+        (expect (<= (* (expt 2 53) (abs (- (expt (exact norm) 2) (reduce #'+ (mapcar (lambda (x) (realpart (* x (conjugate x)))) as)))))
+                    (* 60 (expt (exact norm) 2)))
                 "the norm")
         (expect (near-p product (reduce #'+ (mapcar (lambda (x y) (* (conjugate x) y)) as bs)) size 27) "the inner product conjugates its first argument")
         (expect-equal (if (and (typep a 'real-tensor) (typep b 'real-tensor)) nil t) (complexp product))
         (expect-equal names (names-of sum))
-        (expect (every (lambda (z x y) (near-p z (+ x y) (+ (taxicab x) (taxicab y)) 1)) (entries-of sum) as bs) "the sum")
+        (expect (every (lambda (z x y) (near-p z (+ x y) (+ (taxicab x) (taxicab y)) 1 1)) (entries-of sum) as bs) "the sum")
         (expect (every (lambda (z x) (near-p z (* x (exact factor)) (* (taxicab x) (taxicab (exact factor))) 1)) (entries-of scaled) as) "the multiple")
         (expect (every (lambda (z x) (= (exact z) (conjugate x))) (entries-of conjugate) as) "the conjugate")
         (expect-equal (type-of a) (type-of conjugate))

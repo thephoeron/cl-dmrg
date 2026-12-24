@@ -243,10 +243,6 @@ NaN, infinite or too large for one."
 ;;; ------------------------------------------------------------------
 ;;; Checking arguments
 
-(defun check-tensor (operator name value)
-  "Signal ARGUMENT-ERROR from OPERATOR unless VALUE is a dense tensor."
-  (unless (typep value 'dense-tensor) (argument-fail operator name value "a dense tensor")))
-
 (defun check-names (operator name value indices)
   "Signal ARGUMENT-ERROR from OPERATOR unless VALUE, its argument NAME, is a list of
 distinct names of INDICES."

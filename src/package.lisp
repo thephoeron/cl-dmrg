@@ -116,7 +116,6 @@ Internal to the library.")
   ;; Shared with the decompositions, and not part of the interface.
   (:intern #:tensor-parts
            #:dense-tensor-from
-           #:check-tensor
            #:find-index
            #:names
            #:dimensions
@@ -161,7 +160,6 @@ Internal to the library.")
   (:import-from #:cl-dmrg/tensors
                 #:tensor-parts
                 #:dense-tensor-from
-                #:check-tensor
                 #:find-index
                 #:names
                 #:dimensions
