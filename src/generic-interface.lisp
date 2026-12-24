@@ -106,11 +106,11 @@ MAXIMUM-SWEEPS sweeps, 30 by default."))
 them in the factors.  Without a limit nothing is dropped.
 
 MAXIMUM-DISCARDED-WEIGHT, from 0 up to but not 1, drops as many values as it
-can while DISCARDED-WEIGHT stays at most this.  MAXIMUM-BOND, a positive integer,
-keeps at most that many, whatever the weight.  TIE-TOLERANCE, a real that isn't
-negative, then drops more, so as not to part two values that differ by at most
-this fraction, unless that would drop them all.  One value is always kept.
-Those kept are not rescaled."))
+can while DISCARDED-WEIGHT stays at most this, to within rounding.
+MAXIMUM-BOND, a positive integer, keeps at most that many, whatever the weight.
+TIE-TOLERANCE, a real that isn't negative, then drops more, so as not to part two
+values that differ by at most this fraction, unless that would drop them all.
+One value is always kept.  Those kept are not rescaled."))
 
 (defgeneric recompose (decomposition)
   (:documentation "The product of the factors of DECOMPOSITION, as a tensor: what was decomposed,

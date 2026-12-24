@@ -87,7 +87,9 @@ zero in that case."
 was multiplied by; the number of sweeps, or NIL when MAXIMUM-SWEEPS weren't
 enough; and the largest cosine met in the last sweep."
   (let* ((n (matrix-columns matrix)) (turns (zero-matrix n n (matrix-im matrix))) (norms (make-parts n))
-         (tolerance (* (sqrt (coerce (matrix-rows matrix) 'double-float)) +unit+)) (cosine 0d0))
+         ;; An inner product of rounded numbers can stay a few units from zero
+         ;; however often it is rotated; the 4 allows for that when N is small.
+         (tolerance (* (+ 4 (sqrt (coerce (matrix-rows matrix) 'double-float))) +unit+)) (cosine 0d0))
     (dotimes (j n) (setf (aref (matrix-re turns) (+ j (* j n))) 1d0))
     (loop for sweep from 1 to maximum-sweeps
           do (setf cosine 0d0)
