@@ -285,8 +285,9 @@ Neither ever truncates.
 3. Run one-sided Jacobi on the columns of R*, in row-cyclic order, with the
    smaller rotation angle, so |θ| ≤ π/4. For complex columns a phase makes
    their inner product real first.
-4. Rotate a pair p, q only while |⟨p, q⟩| > √n · 2⁻⁵³ · ‖p‖ ‖q‖, with n the
-   length of the columns: LAPACK's default threshold. Stop after a sweep with
+4. Rotate a pair p, q only while |⟨p, q⟩| > (√n + 4) · 2⁻⁵³ · ‖p‖ ‖q‖, with n
+   the length of the columns. LAPACK's default threshold is √n · 2⁻⁵³, but with
+   it about one tiny matrix in 25,000 never converged ([measurements](m1-measurements.md)). Stop after a sweep with
    no rotation. The limit is 30 sweeps, also LAPACK's.
 5. The column norms are the singular values. With W the product of the
    rotations, U is QW, orthonormal whatever the rank. V comes from the
@@ -388,11 +389,12 @@ pull request is marked ready for your review. You merge and tag.
 
 Three rules hold throughout.
 
-- **Independent references.** `rational` turns a double-float into its exact
-  value, so the reference computes products and residuals in exact rational
-  arithmetic, by the definition, one entry at a time. It shares no code with
-  the kernels. It is slow, so property tests stay below about 12 × 12; larger
-  cases use a plain floating-point reference.
+- **Independent references.** A double-float is a whole number of units of
+  2⁻¹⁰⁷⁴, so the reference computes products and residuals exactly, in integers,
+  by the definition, one entry at a time. Rationals would do the same, but SBCL
+  2.6.11 can exhaust its heap while it reduces large fractions. It shares no
+  code with the kernels. It is slow, so property tests stay at 9 × 9 or less,
+  and single cases go up to 30 × 30 and 200 × 2.
 - **Tolerances** have the form c · max(m, n) · 2⁻⁵³ · ‖A‖_F. Step 0 sets c at
   four times the worst error seen, and records it. A break that adds an error
   of 100 times the tolerance must be caught.

@@ -215,6 +215,7 @@ the exact Y; Y and SIZE are in units of 2^-1074 to the power FACTORS."
       (expect (near (element (contract (one 1d200) (one 1d-200))) 1d0))
       (expect (near (element (contract (one 1d-150) (one 1d-150))) 1d-300))
       (expect-equal 0d0 (element (contract (one 1d-200) (one 1d-200))) :description "too small a product is 0")
+      (expect-equal 0d0 (inner-product (one 1d-200) (one 1d-200)))
       (expect (near (norm (one 1d-200)) 1d-200))
       (expect (near (norm (one 1d300)) 1d300))
       (expect (near (inner-product (one 1d200) (one 1d-200)) 1d0))
