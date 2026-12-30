@@ -1,0 +1,16 @@
+coverage/
+.breaks/
+tests.log
+*.fasl
+*.fas
+*.fasp
+*.faso
+*.abcl
+*.cls
+*.lib
+*.o
+*.dx64fsl
+*.lx64fsl
+*.x86f
+*.sse2f
+*.64ofasl

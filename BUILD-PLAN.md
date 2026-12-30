@@ -48,7 +48,7 @@ its truncation (F1.4), so they come before anything that relies on them.
 
 ### F1.2 Test harness and continuous integration
 
-- Set up the `cl-dmrg-tests` system on cl-falsify, a test runner that exits
+- Set up the `cl-dmrg/tests` system on cl-falsify, a test runner that exits
   non-zero on failure, and the sb-cover branch-coverage script.
 - Add a GitHub Actions workflow on Linux for the seven Lisps Colin's other
   libraries use (SBCL, CCL, ECL, ABCL, Clasp, CLISP, CMUCL), with only SBCL
@@ -57,8 +57,9 @@ its truncation (F1.4), so they come before anything that relies on them.
 
 ### F1.3 Labelled dense tensors
 
-- Represent a tensor with a name and a dimension for each index, stored in
-  double-float or complex double-float arrays.
+- Represent a tensor with a name and a dimension for each index, stored in a
+  double-float array, or in two for a complex tensor: the real parts and the
+  imaginary parts. Several Lisps have no compact array of complex numbers.
 - Contract two tensors by their shared labels.
 - Permute indices, and merge and split them by reshaping.
 
@@ -67,11 +68,12 @@ its truncation (F1.4), so they come before anything that relies on them.
 - One-sided Jacobi singular value decomposition for real and complex
   matrices.
 - Truncation by bond dimension, by discarded weight, or both, with the
-  discarded weight reported.
+  discarded weight reported. The weight is relative: the sum of the dropped
+  squared singular values over the sum of them all.
 - Householder QR and LQ.
 - Test on random real and complex matrices of every shape: the factors
-  rebuild the matrix, U and V have orthonormal columns, and the discarded
-  weight equals the sum of the dropped squared singular values.
+  rebuild the matrix, U and V have orthonormal columns, and the reported error
+  equals the norm of the difference between the matrix and its truncation.
 
 ## M2. Matrix product states
 
@@ -192,4 +194,8 @@ its truncation (F1.4), so they come before anything that relies on them.
 
 - Confirm full branch coverage, or list each branch not reached with the
   reason.
+- Run the whole suite in LispWorks 8.1 on Windows, which CI doesn't cover:
+  `lw81.exe -init - -siteinit - -build .github/ci/run-tests.lisp`, from the
+  repository root. Colin runs it. Fix what it finds, and record the result in
+  the README.
 - Set the release version to 0.1.0 by SemVer. Colin makes the tag.
