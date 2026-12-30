@@ -87,7 +87,10 @@ their exact vectors, and that RESULT's squared norm is the rest."
                   :test (lambda (a b) (declare (ignore a)) (= 4 (length b))))
     (multiple-value-bind (state lost tie-p) (truncate-bonds ghz :maximum-bond 2)
       (expect-equal '((2 2 2 2) nil) (list (bond-dimensions state) tie-p))
-      (expect-equal 0d0 lost))))
+      (expect-equal 0d0 lost))
+    (multiple-value-bind (state lost tie-p) (matrix-product-state-from-vector (ghz-vector 5) '(2 2 2 2 2) :maximum-bond 1)
+      (expect (< (abs (- lost 1/2)) 1d-15) "the loss is the same straight from the vector")
+      (expect-equal '((1 1 1 1) t) (list (bond-dimensions state) tie-p)))))
 
 (deftest product-states (:suite states :trials 40 :evidence (:max-failure-rate 1/10)
                          :claim "PRODUCT-STATE has the products of its vectors' entries, with bonds of 1")

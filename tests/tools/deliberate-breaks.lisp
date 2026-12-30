@@ -149,6 +149,7 @@
     ("the bonds are truncated away from the centre" "states" "(sweep 'truncate-bonds state (1- (site-count state)) nil) 0 limits)"
      "(make-instance 'matrix-product-state :tensors (tensors state) :centre (1- (site-count state))) 0 limits)" truncating-every-bond)
     ("a parted tie isn't passed on" "states" "(when parted-p (setf tie-p t))" "parted-p" truncating-known)
+    ("a parted tie isn't passed on from a vector" "states" "(when (svd-split-tie-p factors) (setf tie-p t))" "(svd-split-tie-p factors)" truncating-known)
     ("TRUNCATE-BONDS doesn't normalise" "states" "(if normalize (with-unit-norm 'truncate-bonds truncated) truncated)" "(progn normalize truncated)"
      truncating-known)
     ("MOVE-CENTRE doesn't normalise" "states" "(if normalize (with-unit-norm 'move-centre moved) moved)" "(progn normalize moved)" truncating-known)
