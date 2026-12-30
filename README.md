@@ -78,9 +78,10 @@ LispWorks runs come at the end of the build plan.
 ## Tests
 
 The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), which
-isn't in Quicklisp either: clone it beside cl-dmrg.
+Quicklisp has.
 
 ```lisp
+(ql:quickload "cl-dmrg/tests")
 (asdf:test-system "cl-dmrg")
 ```
 

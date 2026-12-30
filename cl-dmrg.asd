@@ -26,8 +26,7 @@
                (:file "cl-dmrg"))
   :in-order-to ((asdf:test-op (asdf:test-op "cl-dmrg/tests"))))
 
-;;; cl-falsify is not in Quicklisp: clone https://github.com/thephoeron/cl-falsify
-;;; into ~/quicklisp/local-projects/, or anywhere ASDF looks.
+;;; cl-falsify is in the Quicklisp dist of 2026-12-26 and later.
 (asdf:defsystem "cl-dmrg/tests"
   :description "The cl-falsify test suite for cl-dmrg."
   :version (:read-file-form "VERSION")

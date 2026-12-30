@@ -41,14 +41,6 @@ jobs:
       - name: Check out cl-dmrg
         uses: actions/checkout@v4
 
-      # cl-falsify is not in Quicklisp, so it is checked out from GitHub into
-      # Quicklisp's local-projects, where QUICKLOAD finds it.
-      - name: Check out cl-falsify
-        uses: actions/checkout@v4
-        with:
-          repository: thephoeron/cl-falsify
-          path: cl-falsify
-
       # ABCL's current binary release is compiled for Java 25.
       - name: Install Java 25
         if: matrix.lisp == 'abcl'
@@ -71,8 +63,6 @@ jobs:
           echo "4a7a5c2aebe0716417047854267397e24a44d0cce096127411e9ce9ccfeb2c17  quicklisp.lisp" | sha256sum -c -
           run-lisp .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
           grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
-          mkdir -p ~/quicklisp/local-projects
-          mv cl-falsify ~/quicklisp/local-projects/
 
       - name: Run the tests
         timeout-minutes: 20

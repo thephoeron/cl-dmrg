@@ -1,7 +1,7 @@
 # Milestone 2 plan: matrix product states
 
-Date: 2026-12-30 · Status: **waiting for Colin's approval.** No library code is
-written before it.
+Date: 2026-12-30 · Status: **approved by Colin on 2026-12-30, with choices 1a,
+2a, 3a and 4a.**
 Author: Claude (Anthropic) · Orchestrator and maintainer: "the Phoeron"
 Colin J.E. Lupton
 
@@ -71,7 +71,7 @@ later.
 ### 2. Where the norm of a state lives
 
 - **2a, in the state, with nothing rescaled unless you ask (recommended).** A
-  state is any vector that isn't zero. Its norm sits in the tensor at the
+  state is any vector, zero included. Its norm sits in the tensor at the
   orthogonality centre. Truncation shrinks the norm by exactly what it drops,
   and `normalize` or `:normalize t` sets it back to 1. Means, entropies and
   samples are always those of the normalised state. ITensor's truncation works
@@ -115,7 +115,7 @@ standard libraries.
   *Leaves out:* the bridge, which adds little: MAGICL's fast paths are BLAS and
   LAPACK too, and its Lisp SVD has open TODOs on complex entries.
 
-Until you choose, the pitch keeps both lines.
+With 4a chosen, step 1 took both out of the pitch.
 
 ## 3. Premises
 
@@ -181,6 +181,10 @@ and the site of its orthogonality centre.
 - **Every tensor has three indices.** The bonds at the two ends have dimension
   1, so no loop needs a special case.
 - Sites may have different dimensions. A chain of one site is allowed.
+- **The zero vector is a state too,** since `scale` by 0 and a dense vector of
+  zeros both lead to it. Its norm and its overlaps are 0, and truncating it
+  loses nothing. It has no mean, correlation, Schmidt value, entropy or outcome,
+  and can't be normalised; those signal `argument-error`.
 
 ### Exported names
 
@@ -240,8 +244,7 @@ No exported name of milestone 1 changes or goes. Three things do change:
 
 Milestone 1's are enough. `argument-error` covers a site or cut that isn't in
 the chain, a site named twice, an operator of the wrong shape, a source that
-returns something outside [0, 1), and a mean, entropy or sample of the zero
-state. `index-mismatch` covers neighbours whose bonds don't agree, and two
+returns something outside [0, 1), and what the zero state doesn't have. `index-mismatch` covers neighbours whose bonds don't agree, and two
 states with different sites. `out-of-range` covers a norm or an overlap too
 large for a double-float.
 

@@ -79,9 +79,11 @@ its truncation (F1.4), so they come before anything that relies on them.
 
 ### F2.1 Construction
 
-- Product states and random states.
+- Product states, and random states made of independent, uniformly random
+  orthonormal tensors.
 - Conversion from a dense vector by successive decompositions, and back for
-  small sizes.
+  small sizes. By default, singular values at the level of rounding are
+  dropped, without which no state gets the bond dimension it needs.
 - Test the dense round trip for up to 12 sites.
 
 ### F2.2 Canonical forms
@@ -89,20 +91,25 @@ its truncation (F1.4), so they come before anything that relies on them.
 - Left, right and mixed canonical forms, with the orthogonality centre
   tracked.
 - Moving the centre, with and without truncation.
+- Test that the share of the squared norm reported as lost is the true one, for
+  truncation at every cut in turn.
 
 ### F2.3 Measurements on a state
 
 - Overlaps and norms.
 - Expectation values of local operators, and correlation functions.
 - Entanglement entropy at each cut.
-- Test the GHZ state: bond dimension 2, and entropy ln 2 at every cut.
+- Test the GHZ state: bond dimension 2, and entropy ln 2 at every cut. Test the
+  W state too, whose Schmidt values change from cut to cut.
 
 ### F2.4 Sampling
 
 - Draw measurement outcomes from a state, with the random source as an
   argument.
+- Test each outcome against the exact probabilities, given the random numbers
+  that led to it.
 - Test sampling frequencies against exact probabilities by binomial tails,
-  with the seeds recorded.
+  corrected for testing many outcomes at once, with the seeds recorded.
 
 ## M3. Matrix product operators
 
