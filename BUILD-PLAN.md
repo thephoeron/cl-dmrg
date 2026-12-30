@@ -199,3 +199,10 @@ its truncation (F1.4), so they come before anything that relies on them.
   repository root. Colin runs it. Fix what it finds, and record the result in
   the README.
 - Set the release version to 0.1.0 by SemVer. Colin makes the tag.
+
+## After v0.1
+
+- Move the linear algebra under the tensors (F1.3) and the decompositions (F1.4)
+  to the native linear algebra planned for
+  [EigenLisp's standard libraries](https://github.com/EigenLisp/design-specification/blob/main/plan/phases/4-libraries.md),
+  once they have it. It has no date, and no milestone above waits for it.

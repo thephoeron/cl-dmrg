@@ -69,6 +69,8 @@ A portable, pure Common Lisp library of finite one-dimensional tensor networks i
 
 - v0.2: U(1) symmetric block-sparse tensors, TDVP, excited states.
 - v0.3: infinite MPS (iDMRG and VUMPS, from memory), finite temperature by purification.
+- Later: open chains, with density operators and quantum trajectories on matrix product states, once TDVP is in. The jumps are a list of rates and operators, as in [CL-OQS](https://github.com/thephoeron/cl-oqs).
+- Later: the linear algebra under the tensors and decompositions, written here for now, moves to the native linear algebra planned for [EigenLisp's standard libraries](https://github.com/EigenLisp/design-specification/blob/main/plan/phases/4-libraries.md), once they have it. No version waits for this.
 - Later: an optional BLAS/LAPACK back end through CFFI, kept outside the core.
 
 ## Who benefits
