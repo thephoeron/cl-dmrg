@@ -5,8 +5,8 @@
 ;;;; Released under the MIT License. See cl-dmrg/LICENSE for more information.
 
 ;;;; The packages of cl-dmrg.  CL-DMRG/GENERIC-INTERFACE holds the generic
-;;;; functions, so that each later class of object, a matrix product state for
-;;;; one, can add methods to them.  Each layer has a package of its own for its
+;;;; functions, so that each class of object, tensors and matrix product states so
+;;;; far, can add methods to them.  Each layer has a package of its own for its
 ;;;; classes and constructors.  CL-DMRG exports what the public layers export
 ;;;; (src/cl-dmrg.lisp).  CL-DMRG/ARITHMETIC is internal to the library.
 ;;;;
@@ -67,7 +67,24 @@
            #:right-factor
            #:singular-values
            #:discarded-weight
-           #:discarded-norm))
+           #:discarded-norm
+           ;; Matrix product states
+           #:site-count
+           #:site-dimensions
+           #:bond-dimensions
+           #:site-tensor
+           #:orthogonality-centre
+           #:move-centre
+           #:truncate-bonds
+           #:normalize
+           #:amplitude
+           #:dense-vector
+           #:expectation-value
+           #:correlations
+           #:schmidt-values
+           #:entanglement-entropy
+           #:entanglement-entropies
+           #:draw-outcomes))
 (setf (documentation (find-package '#:cl-dmrg/generic-interface) t)
       "The generic functions of cl-dmrg, whose methods each layer defines.")
 
@@ -113,8 +130,12 @@ Internal to the library.")
                 #:gathered
                 #:rescale
                 #:scaled-back)
-  ;; Shared with the decompositions, and not part of the interface.
-  (:intern #:tensor-parts
+  ;; Shared with the later layers, and not part of the interface.
+  (:intern #:proper-list-p
+           #:exponent-of
+           #:rearranged
+           #:result-tensor
+           #:tensor-parts
            #:dense-tensor-from
            #:find-index
            #:names
@@ -165,6 +186,9 @@ Internal to the library.")
                 #:dimensions
                 #:check-names
                 #:check-new-names)
+  ;; Shared with the states, and not part of the interface.
+  (:intern #:scaled-rows
+           #:check-limits)
   (:export #:decomposition
            #:orthogonal-triangular
            #:triangular-orthogonal
@@ -174,8 +198,61 @@ Internal to the library.")
 (setf (documentation (find-package '#:cl-dmrg/decompositions) t)
       "QR, LQ and truncated singular value decompositions of tensors.")
 
+(defpackage #:cl-dmrg/random
+  (:use #:cl)
+  (:import-from #:cl-dmrg/conditions
+                #:argument-fail)
+  (:import-from #:cl-isaac
+                #:make-isaac-ctx
+                #:isaac-ctx-randrsl
+                #:scramble
+                #:rand32)
+  ;; Shared with the states, and not part of the interface.
+  (:intern #:check-source
+           #:next-number
+           #:normal-deviate)
+  (:export #:make-random-source))
+(setf (documentation (find-package '#:cl-dmrg/random) t)
+      "Sources of random numbers that can be repeated, from CL-ISAAC.")
+
+(defpackage #:cl-dmrg/states
+  (:use #:cl #:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions
+        #:cl-dmrg/random)
+  (:import-from #:cl-dmrg/conditions
+                #:argument-fail
+                #:range-fail)
+  (:import-from #:cl-dmrg/arithmetic
+                #:make-parts
+                #:squared-norm
+                #:divide-column
+                #:scaled-back)
+  (:import-from #:cl-dmrg/tensors
+                #:proper-list-p
+                #:exponent-of
+                #:rearranged
+                #:result-tensor
+                #:tensor-parts
+                #:dense-tensor-from
+                #:names)
+  (:import-from #:cl-dmrg/decompositions
+                #:scaled-rows
+                #:check-limits)
+  (:import-from #:cl-dmrg/random
+                #:check-source
+                #:next-number
+                #:normal-deviate)
+  (:export #:matrix-product-state
+           #:matrix-product-state-p
+           #:make-matrix-product-state
+           #:product-state
+           #:random-matrix-product-state
+           #:matrix-product-state-from-vector))
+(setf (documentation (find-package '#:cl-dmrg/states) t)
+      "Matrix product states: their canonical forms, measurements and sampling.")
+
 (defpackage #:cl-dmrg
-  (:use #:cl #:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions))
+  (:use #:cl #:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions
+        #:cl-dmrg/random #:cl-dmrg/states))
 (setf (documentation (find-package '#:cl-dmrg) t)
       "Matrix product states and operators in floating point with controlled
 truncation.  Exports every symbol of the public layers.")

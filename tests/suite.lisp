@@ -13,6 +13,10 @@
 (defsuite tensors :parent all :documentation "Indices, tensors and their operations.")
 (defsuite orthogonal :parent all :documentation "QR and LQ decompositions.")
 (defsuite singular-values :parent all :documentation "Singular value decompositions and truncation.")
+(defsuite random-numbers :parent all :documentation "Sources of random numbers.")
+(defsuite states :parent all :documentation "Matrix product states and their canonical forms.")
+(defsuite measurements :parent all :documentation "What a state says: overlaps, means and entanglement.")
+(defsuite sampling :parent all :documentation "Drawing outcomes.")
 (defsuite packages :parent all :documentation "The packages and what they export.")
 
 (defmacro with-strict-floats (&body body)
