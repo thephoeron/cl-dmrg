@@ -78,7 +78,7 @@ rough:
 
 ## Tests
 
-The suite of 77 tests, 1,836 trials, passes on all seven Lisps. It takes from 42
+The suite of 78 tests, 1,837 trials, passes on all seven Lisps. It takes from 42
 seconds on Clozure CL to about two minutes on Clasp.
 
 All 115 deliberate breaks are caught. Three weren't at first, and the tests now
