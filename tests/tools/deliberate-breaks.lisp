@@ -150,6 +150,10 @@
      "(make-instance 'matrix-product-state :tensors (tensors state) :centre (1- (site-count state))) 0 limits)" truncating-every-bond)
     ("a parted tie isn't passed on" "states" "(when parted-p (setf tie-p t))" "parted-p" truncating-known)
     ("a parted tie isn't passed on from a vector" "states" "(when (svd-split-tie-p factors) (setf tie-p t))" "(svd-split-tie-p factors)" truncating-known)
+    ("a tie tolerance lifts the limit on the bond" "states" "(list :maximum-bond maximum-bond" "(list :maximum-bond (unless tie-tolerance maximum-bond)" truncating-known)
+    ("the tie tolerance isn't passed on" "states" ":tie-tolerance tie-tolerance)))" ":tie-tolerance nil)))" limits-known)
+    ("TRUNCATE-BONDS ignores the limit on the weight" "states" "(limits-list 'truncate-bonds maximum-bond maximum-discarded-weight tie-tolerance)"
+     "(progn maximum-discarded-weight (limits-list 'truncate-bonds maximum-bond nil tie-tolerance))" limits-known)
     ("TRUNCATE-BONDS doesn't normalise" "states" "(if normalize (with-unit-norm 'truncate-bonds truncated) truncated)" "(progn normalize truncated)"
      truncating-known)
     ("MOVE-CENTRE doesn't normalise" "states" "(if normalize (with-unit-norm 'move-centre moved) moved)" "(progn normalize moved)" truncating-known)
@@ -210,6 +214,11 @@
     ("entropies come from the values, not their squares" "measurements" "(if (< x 1d-150) 0d0 (* x x))" "x" entanglement-known)
     ("a cut may be at the end" "states" "(< 0 cut (site-count state))" "(<= 0 cut (site-count state))" cut-errors)
     ("an amplitude's outcome isn't checked" "measurements" "(and (integerp i) (< -1 i dimension))" "(integerp i)" mean-errors)
+    ("the last cut's entropy is left out" "measurements" "(loop for cut from 1 below (site-count state)" "(loop for cut from 1 below (1- (site-count state))" entanglement-known)
+    ("a mean moves the centre in place" "measurements" "(sweep 'expectation-value state low nil)"
+     "(let ((moved (sweep 'expectation-value state low nil))) (replace (tensors state) (tensors moved)) moved)" states-do-not-change)
+    ("correlations move the centre in place" "measurements" "(setf state (sweep 'correlations state site nil))"
+     "(replace (tensors state) (tensors (setf state (sweep 'correlations state site nil))))" states-do-not-change)
     ("DENSE-VECTOR hands out a tensor's own entries" "measurements" "(copy-seq re)" "re" states-do-not-change)
     ;; Sampling
     ("a number at an edge falls below it" "sampling" "(when (< mark sum) (return i))" "(when (<= mark sum) (return i))" edges-of-intervals)

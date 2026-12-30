@@ -81,9 +81,18 @@ rough:
 The suite of 77 tests, 1,836 trials, passes on all seven Lisps. It takes from 42
 seconds on Clozure CL to about two minutes on Clasp.
 
-All 109 deliberate breaks are caught. Three weren't at first, and the tests now
+All 115 deliberate breaks are caught. Three weren't at first, and the tests now
 notice them: a condition that isn't a `dmrg-error`, an error that names the
 wrong operator, and a state that hands out its own tensors.
+
+A second reading of the tests found checks that couldn't fail as written, and
+that no break had shown. One compared a value with itself, and one only counted
+the bonds of a truncated GHZ state. Means and correlations were never run in the
+test that no operation changes a state, because none of its states had the
+dimensions that it asked for. Several comparisons of lists passed when the list
+found was too short. And nothing tested that a tie tolerance, or a limit on the
+weight, does its work on a state. All are mended, with six more breaks. None of
+them hid a fault in the library.
 
 ### Coverage
 

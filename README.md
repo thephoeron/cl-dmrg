@@ -98,7 +98,7 @@ docstring.
 
 ## Implementations
 
-The test suite of 77 tests passes on these, on x86-64 Linux:
+The test suite of 78 tests passes on these, on x86-64 Linux:
 
 | Implementation | Version | Result |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ Quicklisp has.
 
 They check results against exact integer arithmetic. The files in
 [tests/tools](tests/tools) measure the tests and the library, on SBCL:
-`deliberate-breaks.lisp` damages the library in 109 ways, each of which a test
+`deliberate-breaks.lisp` damages the library in 115 ways, each of which a test
 must catch, `coverage.lisp` reports the branches reached, `convergence.lisp` looks
 for matrices on which the singular value decomposition fails, `timing.lisp`
 times the operations on tensors, and `states.lisp` measures the errors and the
