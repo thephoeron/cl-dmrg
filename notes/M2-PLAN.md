@@ -1,7 +1,9 @@
 # Milestone 2 plan: matrix product states
 
 Date: 2026-12-30 · Status: **approved by Colin on 2026-12-30, with choices 1a,
-2a, 3a and 4a.**
+2a, 3a and 4a.** Built the same day:
+[m2-measurements.md](m2-measurements.md) has what was measured and what differs
+from this plan.
 Author: Claude (Anthropic) · Orchestrator and maintainer: "the Phoeron"
 Colin J.E. Lupton
 

@@ -3,12 +3,12 @@
 A portable library, under construction, of matrix product states and operators
 for quantum many-body problems in Common Lisp.
 
-**Status: 0.0.1, not released.** The first of seven milestones is written:
-tensors with named indices, and their QR, LQ and truncated singular value
-decompositions. The
-[README](https://github.com/thephoeron/cl-dmrg/blob/main/README.md) has an
-example and the Lisps it runs on. There are no matrix product states yet, and
-no DMRG.
+**Status: 0.0.2, not released.** Two of seven milestones are written: tensors
+with named indices and their decompositions, and matrix product states with
+truncation, measurements and sampling. The
+[README](https://github.com/thephoeron/cl-dmrg/blob/main/README.md) has
+examples and the Lisps it runs on. There are no operators for Hamiltonians
+yet, and no DMRG.
 
 ## What it is meant to do
 
@@ -37,8 +37,8 @@ this library is planned as their approximate counterpart.
 ## About this library
 
 Claude (Anthropic) wrote the pitch, survey, build plan, code, tests and this
-page. "the Phoeron" Colin J.E. Lupton approved the idea and the first
-milestone's plan, and orchestrates and maintains the project. The license is
+page. "the Phoeron" Colin J.E. Lupton approved the idea and the plans
+of the first two milestones, and orchestrates and maintains the project. The license is
 [MIT](https://github.com/thephoeron/cl-dmrg/blob/main/LICENSE).
 
 ---
