@@ -8,5 +8,6 @@
 
 (in-package #:cl-dmrg)
 
-(dolist (layer '(#:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions))
+(dolist (layer '(#:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions
+                 #:cl-dmrg/random #:cl-dmrg/states))
   (do-external-symbols (symbol layer) (export symbol '#:cl-dmrg)))

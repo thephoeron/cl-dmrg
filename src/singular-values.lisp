@@ -214,11 +214,11 @@ orthonormal rows, the singular values between them, and what was dropped."))
   "The left factor, times the singular values, times the right factor."
   (with-slots (left-factor right-factor values) decomposition
     (let ((bond (index-name (first (indices right-factor)))))
-      (contract left-factor (scaled-rows right-factor values) :over (list bond)))))
+      (contract left-factor (scaled-rows right-factor values 'recompose) :over (list bond)))))
 
-(defun scaled-rows (tensor values)
-  "TENSOR with the entries at each value of its first index multiplied by the one
-of VALUES there."
+(defun scaled-rows (tensor values operator)
+  "TENSOR, whose entries are at most 1, with those at each value of its first index
+multiplied by the one of VALUES there, or OUT-OF-RANGE from OPERATOR."
   (let* ((indices (indices tensor)) (dimensions (dimensions indices)) (count (length values))
          (exponent (or (largest-exponent values nil) 0)) (factors (gathered values (list count) '(0) exponent)))
     (multiple-value-bind (re im) (tensor-parts tensor)
@@ -230,7 +230,7 @@ of VALUES there."
                      (dotimes (i (length y) y)
                        (setf (aref y i) (* (aref factors (floor i run)) (aref y i))))))))
           (let ((re (scaled re)) (im (scaled im)))
-            (unless (rescale re im exponent) (range-fail 'recompose))
+            (unless (rescale re im exponent) (range-fail operator))
             (dense-tensor-from indices re im)))))))
 
 (defun check-limits (operator maximum-bond maximum-discarded-weight tie-tolerance)

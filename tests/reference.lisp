@@ -11,9 +11,9 @@
 ;;;; at a time.  They read tensors only through INDICES and ELEMENT and share no
 ;;;; code with the library's arithmetic.
 ;;;;
-;;;; Integers rather than rationals, because SBCL 2.6.11 now and then allocates
-;;;; 512 MB while it reduces a fraction of a few hundred bits, which can exhaust
-;;;; its heap.
+;;;; Integers rather than rationals, because SBCL 2.6.11 and 2.7.0 now and then
+;;;; allocate 512 MB while they reduce a fraction of a few hundred bits, which can
+;;;; exhaust the heap.
 
 (in-package #:cl-dmrg/tests)
 

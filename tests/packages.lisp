@@ -6,18 +6,23 @@
 
 (in-package #:cl-dmrg/tests)
 
-(defparameter *layers* '(#:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions)
+(defparameter *layers* '(#:cl-dmrg/conditions #:cl-dmrg/generic-interface #:cl-dmrg/tensors #:cl-dmrg/decompositions
+                         #:cl-dmrg/random #:cl-dmrg/states)
   "The names of the public layers' packages.")
 
 (defparameter *exported*
-  '(accept-factors add argument-error argument-error-expected argument-error-name argument-error-value complex-tensor
-    conjugate-entries contract decomposition dense-tensor discarded-norm discarded-weight dmrg-condition
-    dmrg-condition-operator dmrg-error element index index-dimension index-mismatch index-mismatch-actual
-    index-mismatch-expected index-mismatch-index index-name index-p indices inner-product left-factor lq make-index
-    make-tensor merge-indices no-convergence no-convergence-cosine no-convergence-sweeps norm orthogonal-triangular
-    out-of-range out-of-range-value permute-indices qr rank real-tensor recompose rename-indices right-factor scale
-    singular-value-decomposition singular-values size split-index svd svd-split-tie-p svd-sweeps tensor tensor-p
-    triangular-orthogonal truncate-decomposition)
+  '(accept-factors add amplitude argument-error argument-error-expected argument-error-name argument-error-value
+    bond-dimensions complex-tensor conjugate-entries contract correlations decomposition dense-tensor dense-vector
+    discarded-norm discarded-weight dmrg-condition dmrg-condition-operator dmrg-error draw-outcomes element
+    entanglement-entropies entanglement-entropy expectation-value index index-dimension index-mismatch
+    index-mismatch-actual index-mismatch-expected index-mismatch-index index-name index-p indices inner-product
+    left-factor lq make-index make-matrix-product-state make-random-source make-tensor matrix-product-state
+    matrix-product-state-from-vector matrix-product-state-p merge-indices move-centre no-convergence
+    no-convergence-cosine no-convergence-sweeps norm normalize orthogonal-triangular orthogonality-centre out-of-range
+    out-of-range-value permute-indices product-state qr random-matrix-product-state rank real-tensor recompose
+    rename-indices right-factor scale schmidt-values singular-value-decomposition singular-values site-count
+    site-dimensions site-tensor size split-index svd svd-split-tie-p svd-sweeps tensor tensor-p triangular-orthogonal
+    truncate-bonds truncate-decomposition)
   "Every symbol that CL-DMRG exports.")
 
 (defun external-symbols (package)

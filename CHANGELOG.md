@@ -2,6 +2,28 @@
 
 Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## 0.0.2 (not released)
+
+The second milestone: matrix product states.
+
+### Added
+
+- Matrix product states in canonical form, with a centre that is tracked:
+  `make-matrix-product-state`, `product-state`, `random-matrix-product-state`,
+  `matrix-product-state-from-vector` and `dense-vector`.
+- `move-centre`, `truncate-bonds` and `normalize`. The first two report the
+  exact share of the squared norm that truncation lost.
+- Overlaps with `inner-product`; `amplitude`, `expectation-value` and
+  `correlations`; `schmidt-values`, `entanglement-entropy` and
+  `entanglement-entropies`.
+- `draw-outcomes`, which samples measurements of every site.
+- `make-random-source`, which gives the same numbers on every Lisp.
+- `norm`, `inner-product`, `scale` and `conjugate-entries` take states too.
+
+### Changed
+
+- cl-dmrg depends on cl-isaac, for its random numbers.
+
 ## 0.0.1 (not released)
 
 The first milestone of the [build plan](BUILD-PLAN.md): tensors and
