@@ -60,6 +60,9 @@ The plan gives 1.5 seconds for truncation at bond 64. That trial left out the
 centre's first journey to the last site, which takes 0.6 here. The machine's
 uneven speed may account for the rest, but I haven't shown that it does.
 
+No other library's times stand beside these. The same operations in ITensor or
+TeNPy would be the comparison, and it hasn't been made.
+
 Twenty sites at bond 16. The six other Lisps ran at once, so their figures are
 rough:
 
