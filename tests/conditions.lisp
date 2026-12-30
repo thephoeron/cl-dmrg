@@ -12,7 +12,8 @@
 
 (deftest hierarchy (:suite conditions :claim "Each condition is a DMRG-ERROR, and so an ERROR and a DMRG-CONDITION")
   (dolist (type '(argument-error index-mismatch out-of-range no-convergence))
-    (expect (subtypep type 'dmrg-error) (format nil "~S" type)))
+    (expect (subtypep type 'dmrg-error) (format nil "~S" type))
+    (expect (typep (make-condition type) 'dmrg-error) (format nil "an instance of ~S" type)))
   (expect (subtypep 'dmrg-error 'error))
   (expect (subtypep 'dmrg-error 'dmrg-condition))
   (expect (not (subtypep 'dmrg-condition 'error)) "the root is not an error"))
