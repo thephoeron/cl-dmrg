@@ -42,10 +42,18 @@ largest number of rows of a tensor."
   (* (site-count state)
      (loop for (left dimension right) in (mapcar #'dimensions-of (tensors-of state)) maximize (max (* left dimension) (* dimension right)))))
 
+(defparameter *state-tolerance* 20
+  "The error allowed in a state, in units of its size times 2^-53 and its norm: about
+four times the largest measured (notes/m2-measurements.md).")
+
+(defun slack-of (size)
+  "The error allowed for a state of SIZE, relative to its norm."
+  (* *state-tolerance* size (expt 2d0 -53)))
+
 (defun same-vector-p (a b size)
   "True when the exact columns A and B agree to within the tolerance for SIZE, beside
 B."
-  (small-p (minus a b) b size))
+  (<= (relative-size (minus a b) b) (slack-of size)))
 
 (defun canonical-p (state)
   "True when the tensors of STATE to either side of its centre are orthonormal."

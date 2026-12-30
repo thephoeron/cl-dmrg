@@ -45,7 +45,8 @@ changes with each call, so two threads shouldn't share one."
   "The next number from SOURCE, or ARGUMENT-ERROR from OPERATOR when it isn't one that
 a source may give."
   (let ((number (funcall source)))
-    (unless (typep number '(double-float 0d0 (1d0)))
+    ;; Not the type (DOUBLE-FLOAT 0 (1)), which ABCL 1.10.0 finds 0.5f0 to be of.
+    (unless (and (typep number 'double-float) (<= 0 number) (< number 1))
       (argument-fail operator 'source number "a function that returns double-floats from 0 up to but not 1"))
     number))
 

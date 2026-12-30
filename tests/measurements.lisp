@@ -12,7 +12,7 @@
     (let* ((prng (make-prng seed)) (dimensions (some-dimensions prng sites)))
       (flet ((state (complex) (move-centre (make-matrix-product-state (some-tensors prng dimensions 4 complex)) (prng-below prng sites))))
         (let* ((a (state first-complex)) (b (state second-complex)) (x (exact-state a)) (y (exact-state b)) (unit (ash 1 (* 2 sites +units+)))
-               (found (with-strict-floats (inner-product a b))) (slack (* *tolerance* (max (chain-size a) (chain-size b)) (expt 2d0 -53))))
+               (found (with-strict-floats (inner-product a b))) (slack (slack-of (max (chain-size a) (chain-size b)))))
           (expect (<= (abs (- found (signed-quotient (exact-product x y) unit))) (* slack (norm a) (norm b))) "the sum")
           (expect (typep found (if (or first-complex second-complex) '(complex double-float) 'double-float)))
           (expect (<= (abs (- (norm a) (sqrt (quotient (square-sum (exact-matrix-entries x)) unit)))) (* slack (norm a))) "the norm"))))))
@@ -44,7 +44,7 @@
            (operators (loop for k in places collect (list k (some-operator prng (nth k dimensions) complex-operators))))
            (found (with-strict-floats (expectation-value state operators)))
            (size (reduce #'* (mapcar (lambda (item) (operator-size (second item))) operators))))
-      (expect (<= (abs (- found (exact-mean operators dimensions (exact-state state)))) (* *tolerance* (chain-size state) (expt 2d0 -53) size)) "the mean")
+      (expect (<= (abs (- found (exact-mean operators dimensions (exact-state state)))) (* (slack-of (chain-size state)) size)) "the mean")
       (unless (or complex complex-operators) (expect (typep found 'double-float))))))
 
 (deftest means-known (:suite measurements :claim "Known means: spins of singlets, a raising operator, and nested lists as operators")
@@ -67,7 +67,7 @@
            (a (some-operator prng dimension t)) (b (some-operator prng dimension nil)) (column (exact-state state))
            (all (loop for k below sites collect k)) (places (if some-p (subseq (shuffled prng all) 0 (prng-below prng (1+ sites))) all))
            (found (with-strict-floats (if some-p (correlations state a b :sites places) (correlations state a b))))
-           (slack (* *tolerance* (chain-size state) (expt 2d0 -53) (operator-size a) (operator-size b))))
+           (slack (* (slack-of (chain-size state)) (operator-size a) (operator-size b))))
       (expect-equal (list (length places) (length places)) (array-dimensions found))
       (loop for site in places for i from 0
             do (loop for other in places for j from 0
@@ -120,7 +120,7 @@
            (values (with-strict-floats (schmidt-values state cut))) (column (exact-state state)) (entries (exact-matrix-entries column))
            (right (reduce #'* (nthcdr cut (site-dimensions state)))) (left (/ (rows-of column) right))
            (matrix (matrix-from left right (lambda (i j) (aref entries (+ j (* i right)) 0))))
-           (density (product matrix (adjoint-of matrix))) (whole (square-sum matrix)) (slack (* *tolerance* (chain-size state) (expt 2d0 -53))))
+           (density (product matrix (adjoint-of matrix))) (whole (square-sum matrix)) (slack (slack-of (chain-size state))))
       (expect (loop for (x y) on (coerce values 'list) always (or (null y) (>= x y))) "largest first")
       (expect (<= (abs (- 1 (loop for x across values sum (* x x)))) slack) "the squares add up to 1")
       (expect (<= (abs (- (quotient (square-sum density) (* whole whole)) (loop for x across values sum (expt x 4)))) (* 4 slack)) "the trace of the square")

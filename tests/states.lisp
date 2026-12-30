@@ -32,13 +32,13 @@
         (expect-equal (list site 0d0 nil) (list (orthogonality-centre moved) lost tie-p))
         (expect (canonical-p moved) "canonical form")
         (expect (same-vector-p (exact-state moved) before (chain-size state)) "the vector")
-        (expect (<= (abs (- (norm moved) (norm state))) (* *tolerance* (chain-size state) (expt 2d0 -53) (norm state))) "the norm")
+        (expect (<= (abs (- (norm moved) (norm state))) (* (slack-of (chain-size state)) (norm state))) "the norm")
         (expect-equal (site-dimensions state) (site-dimensions moved))))))
 
 (defun check-loss (state result lost)
   "Expect that LOST is the share of the squared norm of STATE that RESULT lacks, by
 their exact vectors, and that RESULT's squared norm is the rest."
-  (let* ((before (exact-state state)) (slack (* *tolerance* (chain-size state) (expt 2d0 -53)))
+  (let* ((before (exact-state state)) (slack (slack-of (chain-size state)))
          (error (relative-size (minus (exact-state result) before) before)) (kept (relative-size (exact-state result) before)))
     (expect (<= 0 lost 1))
     (expect (<= (abs (- error (sqrt lost))) (+ slack (if (< lost (* slack slack)) slack 0))) (format nil "the distance ~S for the share ~S" error lost))
@@ -114,7 +114,7 @@ their exact vectors, and that RESULT's squared norm is the rest."
         (expect-equal dimensions (site-dimensions state))
         (expect-equal 0 (orthogonality-centre state))
         (expect (canonical-p state) "canonical form")
-        (let ((error (relative-size (minus (exact-state state) given) given)) (slack (* *tolerance* (chain-size state) (expt 2d0 -53))))
+        (let ((error (relative-size (minus (exact-state state) given) given)) (slack (slack-of (chain-size state))))
           (expect (<= (abs (- error (sqrt lost))) (+ slack 1d-13)) "the loss")
           (when bond (expect (every (lambda (d) (<= d bond)) (bond-dimensions state)) "the limit"))
           (let ((dense (with-strict-floats (dense-vector state))))
@@ -153,7 +153,7 @@ their exact vectors, and that RESULT's squared norm is the rest."
     (let* ((dimensions (some-dimensions (make-prng seed) sites))
            (type (if complex '(complex double-float) 'double-float))
            (state (with-strict-floats (random-matrix-product-state dimensions bond (make-random-source seed) :element-type type))))
-      (expect (<= (abs (- (norm state) 1)) (* *tolerance* (chain-size state) (expt 2d0 -53))) "the norm")
+      (expect (<= (abs (- (norm state) 1)) (slack-of (chain-size state))) "the norm")
       (expect (canonical-p state) "canonical form")
       (expect-equal dimensions (site-dimensions state))
       (expect-equal (loop for cut from 1 below sites
@@ -211,7 +211,7 @@ their exact vectors, and that RESULT's squared norm is the rest."
       (expect (same-vector-p (exact-state (conjugate-entries state))
                              (exact-matrix (matrix-from (array-dimension before 0) 1 (lambda (i j) (conjugate (aref before i j)))) n) size))
       (let ((unit (normalize state)))
-        (expect (<= (abs (- (norm unit) 1)) (* *tolerance* size (expt 2d0 -53))))
+        (expect (<= (abs (- (norm unit) 1)) (slack-of size)))
         (expect-equal (orthogonality-centre state) (orthogonality-centre unit))
         (expect (same-vector-p (exact-state (scale unit (norm state))) (exact-state state) size) "the direction")))))
 
